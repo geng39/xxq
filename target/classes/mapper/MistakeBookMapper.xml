@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.simon.examplus.mapper.MistakeBookMapper">
+    <resultMap id="MistakeWithQuestion" type="com.simon.examplus.entity.MistakeBook">
+        <id property="id" column="m_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="examId" column="exam_id"/>
+        <result property="errorType" column="error_type"/>
+        <result property="masteryStatus" column="mastery_status"/>
+        <result property="redoCount" column="redo_count"/>
+        <result property="lastRedoTime" column="last_redo_time"/>
+        <result property="createTime" column="create_time"/>
+        <association property="question" javaType="com.simon.examplus.entity.Question">
+            <id property="id" column="q_id"/>
+            <result property="title" column="q_title"/>
+            <result property="type" column="q_type"/>
+            <result property="subject" column="q_subject"/>
+            <result property="difficulty" column="q_difficulty"/>
+            <result property="options" column="q_options"/>
+            <result property="answer" column="q_answer"/>
+            <result property="explanation" column="q_explanation"/>
+        </association>
+    </resultMap>
+
+    <select id="selectWithQuestionByStudentId" resultMap="MistakeWithQuestion">
+        SELECT m.id AS m_id, m.student_id, m.question_id, m.exam_id,
+               m.error_type, m.mastery_status, m.redo_count, m.last_redo_time, m.create_time,
+               q.id AS q_id, q.title AS q_title, q.type AS q_type, q.subject AS q_subject,
+               q.difficulty AS q_difficulty, q.options AS q_options,
+               q.answer AS q_answer, q.explanation AS q_explanation
+        FROM mistake_book m
+        LEFT JOIN question q ON m.question_id = q.id AND q.deleted = 0
+        WHERE m.student_id = #{studentId} AND m.deleted = 0
+        ORDER BY m.create_time DESC
+    </select>
+</mapper>

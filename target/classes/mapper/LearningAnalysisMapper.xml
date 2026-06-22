@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.simon.examplus.mapper.LearningAnalysisMapper">
+
+    <resultMap id="KnowledgeErrorRateResult" type="com.simon.examplus.dto.analysis.KnowledgeErrorRateDTO">
+        <result property="knowledgePointId"   column="knowledge_point_id"/>
+        <result property="knowledgePointName" column="knowledge_point_name"/>
+        <result property="subject"            column="subject"/>
+        <result property="totalAnswers"       column="total_answers"/>
+        <result property="errorCount"         column="error_count"/>
+        <result property="errorRate"          column="error_rate"/>
+        <result property="studentCount"       column="student_count"/>
+    </resultMap>
+
+    <select id="selectKnowledgeErrorRates" resultMap="KnowledgeErrorRateResult">
+        SELECT
+            kp.id                                                          AS knowledge_point_id,
+            kp.name                                                        AS knowledge_point_name,
+            kp.subject,
+            COUNT(ead.id)                                                  AS total_answers,
+            SUM(CASE WHEN ead.is_correct = 0 THEN 1 ELSE 0 END)           AS error_count,
+            ROUND(
+                SUM(CASE WHEN ead.is_correct = 0 THEN 1 ELSE 0 END) * 100.0
+                / NULLIF(COUNT(ead.id), 0),
+                1
+            )                                                              AS error_rate,
+            COUNT(DISTINCT er.student_id)                                  AS student_count
+        FROM exam_answer_detail ead
+                 JOIN exam_record er ON ead.record_id = er.id
+                 JOIN question_knowledge_point qkp ON ead.question_id = qkp.question_id
+                 JOIN knowledge_point kp ON qkp.knowledge_point_id = kp.id
+        WHERE er.exam_id = #{examId}
+          AND er.status >= 2
+          AND er.deleted = 0
+          AND kp.deleted = 0
+        GROUP BY kp.id, kp.name, kp.subject
+        ORDER BY error_rate DESC
+    </select>
+
+    <resultMap id="HighFrequencyErrorResult" type="com.simon.examplus.dto.analysis.HighFrequencyErrorDTO">
+        <result property="questionId"    column="question_id"/>
+        <result property="title"         column="title"/>
+        <result property="type"          column="type"/>
+        <result property="difficulty"    column="difficulty"/>
+        <result property="subject"       column="subject"/>
+        <result property="options"       column="options"/>
+        <result property="answer"        column="answer"/>
+        <result property="explanation"   column="explanation"/>
+        <result property="totalAttempts" column="total_attempts"/>
+        <result property="errorCount"    column="error_count"/>
+        <result property="errorRate"     column="error_rate"/>
+    </resultMap>
+
+    <select id="selectHighFrequencyErrors" resultMap="HighFrequencyErrorResult">
+        SELECT
+            q.id                                                            AS question_id,
+            q.title,
+            q.type,
+            q.difficulty,
+            q.subject,
+            q.options,
+            q.answer,
+            q.explanation,
+            COUNT(ead.id)                                                   AS total_attempts,
+            SUM(CASE WHEN ead.is_correct = 0 THEN 1 ELSE 0 END)            AS error_count,
+            ROUND(
+                SUM(CASE WHEN ead.is_correct = 0 THEN 1 ELSE 0 END) * 100.0
+                / NULLIF(COUNT(ead.id), 0),
+                1
+            )                                                               AS error_rate
+        FROM exam_answer_detail ead
+                 JOIN exam_record er ON ead.record_id = er.id
+                 JOIN question q ON ead.question_id = q.id
+        WHERE er.exam_id = #{examId}
+          AND er.status >= 2
+          AND er.deleted = 0
+          AND q.deleted = 0
+        GROUP BY q.id, q.title, q.type, q.difficulty, q.subject, q.options, q.answer, q.explanation
+        HAVING COUNT(ead.id) > 0
+        ORDER BY error_rate DESC
+        LIMIT #{topN}
+    </select>
+
+</mapper>

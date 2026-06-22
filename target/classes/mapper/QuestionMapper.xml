@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.simon.examplus.mapper.QuestionMapper">
+
+    <select id="pageQuestions" resultType="com.simon.examplus.entity.Question">
+        SELECT DISTINCT
+            q.id, q.title, q.type, q.subject, q.difficulty, q.score,
+            q.options, q.answer, q.explanation, q.source, q.ai_confidence,
+            q.teacher_id,
+            (SELECT COUNT(*) FROM paper_question pq WHERE pq.question_id = q.id) AS use_count,
+            q.correct_rate, q.review_status, q.reviewer_id, q.review_time,
+            q.reject_reason, q.deleted, q.create_time, q.update_time
+        FROM question q
+        <if test="q.knowledgePointId != null">
+            INNER JOIN question_knowledge_point qkp ON qkp.question_id = q.id
+        </if>
+        WHERE q.deleted = 0
+        <if test="q.subject != null and q.subject != ''">
+            AND q.subject = #{q.subject}
+        </if>
+        <if test="q.type != null">
+            AND q.type = #{q.type}
+        </if>
+        <if test="q.difficulty != null">
+            AND q.difficulty = #{q.difficulty}
+        </if>
+        <if test="q.source != null">
+            AND q.source = #{q.source}
+        </if>
+        <if test="q.reviewStatus != null">
+            AND q.review_status = #{q.reviewStatus}
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            AND q.title LIKE CONCAT('%', #{q.keyword}, '%')
+        </if>
+        <if test="q.knowledgePointId != null">
+            AND qkp.knowledge_point_id = #{q.knowledgePointId}
+        </if>
+        <if test="q.teacherId != null">
+            AND q.teacher_id = #{q.teacherId}
+        </if>
+        ORDER BY q.create_time DESC
+    </select>
+
+</mapper>

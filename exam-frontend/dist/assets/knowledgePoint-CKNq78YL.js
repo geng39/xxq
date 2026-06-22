@@ -1,0 +1,1 @@
+import{r as t}from"./request-Cri8gVtY.js";const r={subjects(){return t.get("/knowledge-point/subjects")},list(e){return t.get("/knowledge-point/list",{params:{subject:e}})},create(e){return t.post("/knowledge-point",e)},update(e,n){return t.put(`/knowledge-point/${e}`,n)},delete(e){return t.delete(`/knowledge-point/${e}`)}};export{r as k};

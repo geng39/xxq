@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.simon.examplus.mapper.ExamAnswerDetailMapper">
+
+    <resultMap id="DetailWithQuestion" type="com.simon.examplus.entity.ExamAnswerDetail">
+        <id property="id" column="d_id"/>
+        <result property="recordId" column="record_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="studentAnswer" column="student_answer"/>
+        <result property="score" column="d_score"/>
+        <result property="isCorrect" column="is_correct"/>
+        <result property="gradingStatus" column="grading_status"/>
+        <result property="aiComment" column="ai_comment"/>
+        <result property="teacherComment" column="teacher_comment"/>
+        <association property="question" javaType="com.simon.examplus.entity.Question">
+            <id property="id" column="q_id"/>
+            <result property="title" column="q_title"/>
+            <result property="type" column="q_type"/>
+            <result property="difficulty" column="q_difficulty"/>
+            <result property="options" column="q_options"/>
+            <result property="answer" column="q_answer"/>
+            <result property="score" column="q_score"/>
+        </association>
+    </resultMap>
+
+    <select id="selectWithQuestionByRecordId" resultMap="DetailWithQuestion">
+        SELECT d.id            AS d_id,
+               d.record_id,
+               d.question_id,
+               d.student_answer,
+               d.score         AS d_score,
+               d.is_correct,
+               d.grading_status,
+               d.ai_comment,
+               d.teacher_comment,
+               q.id            AS q_id,
+               q.title         AS q_title,
+               q.type          AS q_type,
+               q.difficulty    AS q_difficulty,
+               q.options       AS q_options,
+               q.answer        AS q_answer,
+               q.score         AS q_score
+        FROM exam_answer_detail d
+                 LEFT JOIN question q ON d.question_id = q.id
+        WHERE d.record_id = #{recordId}
+        ORDER BY d.id
+    </select>
+
+</mapper>

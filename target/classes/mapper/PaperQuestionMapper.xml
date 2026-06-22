@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.simon.examplus.mapper.PaperQuestionMapper">
+
+    <resultMap id="PaperQuestionWithQuestion" type="com.simon.examplus.entity.PaperQuestion">
+        <id property="id" column="pq_id"/>
+        <result property="paperId" column="paper_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="score" column="pq_score"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="section" column="section"/>
+        <association property="question" javaType="com.simon.examplus.entity.Question">
+            <id property="id" column="q_id"/>
+            <result property="title" column="q_title"/>
+            <result property="type" column="q_type"/>
+            <result property="subject" column="q_subject"/>
+            <result property="difficulty" column="q_difficulty"/>
+            <result property="score" column="q_score"/>
+            <result property="options" column="q_options"/>
+            <result property="answer" column="q_answer"/>
+            <result property="explanation" column="q_explanation"/>
+            <result property="source" column="q_source"/>
+        </association>
+    </resultMap>
+
+    <select id="selectWithQuestionByPaperId" resultMap="PaperQuestionWithQuestion">
+        SELECT pq.id       AS pq_id,
+               pq.paper_id,
+               pq.question_id,
+               pq.score    AS pq_score,
+               pq.sort_order,
+               pq.section,
+               q.id        AS q_id,
+               q.title     AS q_title,
+               q.type      AS q_type,
+               q.subject   AS q_subject,
+               q.difficulty AS q_difficulty,
+               q.score     AS q_score,
+               q.options   AS q_options,
+               q.answer    AS q_answer,
+               q.explanation AS q_explanation,
+               q.source    AS q_source
+        FROM paper_question pq
+                 LEFT JOIN question q ON pq.question_id = q.id AND q.deleted = 0
+        WHERE pq.paper_id = #{paperId}
+        ORDER BY pq.sort_order
+    </select>
+
+</mapper>

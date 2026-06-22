@@ -1,0 +1,1 @@
+import{r as t}from"./request-Cri8gVtY.js";const s={login:o=>t.post("/auth/login",o),register:o=>t.post("/auth/register",o),logout:()=>t.post("/auth/logout"),forgotPassword:o=>t.post("/auth/forgot-password",o),refreshToken:o=>t.post("/auth/refresh",null,{params:{refreshToken:o}})};export{s as a};
